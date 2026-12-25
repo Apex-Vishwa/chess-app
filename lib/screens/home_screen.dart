@@ -1,23 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/game_store.dart';
-import '../game/game_setup.dart';
+import '../l10n/strings.dart';
+import '../lessons/lessons.dart';
 import '../lessons/progress_store.dart';
 import '../theme.dart';
-import '../l10n/strings.dart';
 import 'bot_setup_sheet.dart';
-import 'champion_screens.dart';
-import 'learn_screen.dart';
+import 'lesson_screen.dart';
 import 'placement_screen.dart';
 import 'play_screen.dart';
 import 'puzzle_screen.dart';
 import 'review_screen.dart';
-import 'settings_screen.dart';
+import 'widgets.dart';
 
-/// Home for now: the things that exist so far. Learning, puzzles, champions
-/// and simulation join it in later milestones.
+/// Home: where to pick up, and the main things to do.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.active = true, this.onSelectTab});
+
+  /// False while another tab is showing; turning true reloads progress.
+  final bool active;
+  final ValueChanged<int>? onSelectTab;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -26,13 +28,19 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   SavedGame? _saved;
   SavedGame? _lastFinished;
+  Map<String, int> _progress = {};
   bool _loaded = false;
-  bool _startedLearning = false;
 
   @override
   void initState() {
     super.initState();
     _refresh();
+  }
+
+  @override
+  void didUpdateWidget(HomeScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active) _refresh();
   }
 
   Future<void> _refresh() async {
@@ -47,47 +55,25 @@ class _HomeScreenState extends State<HomeScreen> {
     final learning = await ProgressStore.instance.load();
     if (!mounted) return;
     setState(() {
-      _startedLearning = learning.isNotEmpty;
+      _progress = learning;
       _saved = saved;
       _lastFinished = (finished?.game.moves.length ?? 0) >= 2 ? finished : null;
       _loaded = true;
     });
   }
 
-  Future<void> _open({SavedGame? resume, GameSetup? setup}) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PlayScreen(
-          resume: resume,
-          setup: setup ?? const GameSetup.passAndPlay(),
-        ),
-      ),
-    );
+  Future<void> _push(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
     _refresh();
-  }
-
-  void _reviewLast(SavedGame g) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ReviewScreen(
-          moves: g.game.moves,
-          humanSide: g.setup.isBot ? g.setup.humanSide : null,
-          opponentName: g.setup.isBot ? g.setup.bot.name : null,
-        ),
-      ),
-    );
   }
 
   Future<void> _playBot() async {
     final setup = await showBotSetupSheet(context);
-    if (setup != null && mounted) _open(setup: setup);
+    if (setup != null && mounted) _push(PlayScreen(setup: setup));
   }
 
   String _describe(SavedGame saved) {
-    final moves = context.tr(
-      'movesPlayed',
-      args: {'n': '${saved.game.moves.length}'},
-    );
+    final moves = context.tr('movesPlayed', args: {'n': '${saved.game.moves.length}'});
     if (saved.setup.isBot) {
       return '$moves · ${context.tr('againstBot', args: {'name': saved.setup.bot.name})}';
     }
@@ -98,180 +84,162 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final saved = _saved;
-    return Scaffold(
+    return AppScaffold(
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Chess',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      color: c.ink,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: context.tr('settings'),
-                  icon: Icon(Icons.settings_rounded, color: c.ink2),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SettingsScreen(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              context.tr('tagline'),
-              style: TextStyle(fontSize: 14, color: c.muted),
-            ),
-            const SizedBox(height: 24),
+            Row(children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(10)),
+                child: Icon(Icons.castle_rounded, size: 20, color: c.onAccent),
+              ),
+              const SizedBox(width: 10),
+              Text('Chess', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
+            ]),
+            const SizedBox(height: 18),
+            Text(context.tr('readyTitle'),
+                style: TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w700, color: c.ink)),
+            const SizedBox(height: 6),
+            Text(context.tr('readySub'), style: TextStyle(fontSize: 15, height: 1.4, color: c.muted)),
+            const SizedBox(height: 18),
+            if (_loaded) _learnCard(c),
             if (_loaded && saved != null) ...[
-              _Card(
-                filled: true,
+              const SizedBox(height: 12),
+              RowCard(
                 title: context.tr('continueGame'),
                 subtitle: _describe(saved),
-                onTap: () => _open(resume: saved),
+                trailing: context.tr('resume'),
+                onTap: () => _push(PlayScreen(resume: saved, setup: saved.setup)),
               ),
-              const SizedBox(height: 12),
             ],
-            _Card(
-              title: context.tr(
-                _startedLearning ? 'learnContinue' : 'learnStart',
-              ),
-              subtitle: _startedLearning
-                  ? context.tr('learnContinueSub')
-                  : context.tr('learnStartSub'),
-              onTap: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const LearnScreen()),
-                );
-                _refresh();
-              },
-            ),
             const SizedBox(height: 12),
-            if (!_startedLearning) ...[
-              _Card(
-                title: context.tr('findLevel'),
-                subtitle: context.tr('findLevelSub'),
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const PlacementScreen(),
-                    ),
-                  );
-                  _refresh();
-                },
-              ),
-              const SizedBox(height: 12),
-            ],
-            _Card(
-              title: context.tr('puzzles'),
-              subtitle: context.tr('puzzlesSub'),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const PuzzlesScreen()),
-              ),
-            ),
-            const SizedBox(height: 12),
-            _Card(
-              title: context.tr('champions'),
-              subtitle: context.tr('championsSub'),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ChampionsScreen(),
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(
+                  child: IconTile(
+                    icon: Icons.grid_on_rounded,
+                    soft: c.accentSoft,
+                    fg: c.accentInk,
+                    title: context.tr('playBot'),
+                    subtitle: context.tr('playBotSub'),
+                    onTap: _playBot,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: IconTile(
+                    icon: Icons.extension_rounded,
+                    soft: c.warmSoft,
+                    fg: c.warmInk,
+                    title: context.tr('puzzles'),
+                    subtitle: context.tr('puzzlesSub'),
+                    onTap: () => _push(const PuzzlesScreen()),
+                  ),
+                ),
+              ]),
             ),
             const SizedBox(height: 12),
-            _Card(
-              title: context.tr('playBot'),
-              subtitle: context.tr('playBotSub'),
-              onTap: _playBot,
-            ),
-            const SizedBox(height: 12),
-            _Card(
-              title: context.tr('passPlay'),
-              subtitle: context.tr('passPlaySub'),
-              onTap: () => _open(),
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(
+                  child: IconTile(
+                    icon: Icons.emoji_events_rounded,
+                    soft: c.blueSoft,
+                    fg: c.blueInk,
+                    title: context.tr('champions'),
+                    subtitle: context.tr('championsSub'),
+                    onTap: () => widget.onSelectTab?.call(3),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: IconTile(
+                    icon: Icons.bolt_rounded,
+                    soft: c.surface2,
+                    fg: c.ink2,
+                    title: context.tr('findLevel'),
+                    subtitle: context.tr('findLevelSub'),
+                    onTap: () => _push(const PlacementScreen()),
+                  ),
+                ),
+              ]),
             ),
             if (_loaded && _lastFinished != null) ...[
               const SizedBox(height: 12),
-              _Card(
+              RowCard(
                 title: context.tr('reviewLast'),
                 subtitle: context.tr('reviewLastSub'),
-                onTap: () => _reviewLast(_lastFinished!),
+                trailing: 'Review',
+                onTap: () {
+                  final g = _lastFinished!;
+                  _push(ReviewScreen(
+                    moves: g.game.moves,
+                    humanSide: g.setup.isBot ? g.setup.humanSide : null,
+                    opponentName: g.setup.isBot ? g.setup.bot.name : null,
+                  ));
+                },
               ),
             ],
+            const SizedBox(height: 18),
+            Center(child: Text(context.tr('tagline'), style: TextStyle(fontSize: 12, color: c.muted))),
           ],
         ),
       ),
     );
   }
-}
 
-class _Card extends StatelessWidget {
-  const _Card({
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.filled = false,
-  });
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final fg = filled ? c.onAccent : c.ink;
-    return Material(
-      color: filled ? c.accent : c.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: filled ? BorderSide.none : BorderSide(color: c.line),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: fg,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: filled ? c.onAccent : c.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: fg),
-            ],
+  Widget _learnCard(AppColors c) {
+    final started = _progress.isNotEmpty;
+    final next = nextLesson(_progress);
+    if (next == null) return const SizedBox.shrink();
+    final stageLessons = lessonsOfStage(next.stage);
+    final done = stageLessons.where((l) => _progress.containsKey(l.id)).length;
+    final stage = stages.firstWhere((s) => s.number == next.stage);
+    final index = stageLessons.indexOf(next) + 1;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(20)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.tr(started ? 'learnContinue' : 'learnStart'),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.onAccent)),
+        const SizedBox(height: 10),
+        Text(started ? 'Lesson $index · ${next.title}' : next.title,
+            style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: c.onAccent)),
+        const SizedBox(height: 10),
+        Text('Stage ${stage.number} · ${stage.title}', style: TextStyle(fontSize: 14, color: c.onAccent)),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: stageLessons.isEmpty ? 0 : done / stageLessons.length,
+            minHeight: 6,
+            backgroundColor: c.track,
+            valueColor: AlwaysStoppedAnimation(c.onAccent),
           ),
         ),
-      ),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: Text(context.tr('lessonsDone', args: {'a': '$done', 'b': '${stageLessons.length}'}),
+                style: TextStyle(fontSize: 13, color: c.onAccent)),
+          ),
+          FilledButton(
+            onPressed: () => _push(LessonScreen(lesson: next)),
+            style: FilledButton.styleFrom(
+              backgroundColor: c.onAccent,
+              foregroundColor: c.accent,
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+            ),
+            child: Text(context.tr(started ? 'continueBtn' : 'start'),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          ),
+        ]),
+      ]),
     );
   }
 }

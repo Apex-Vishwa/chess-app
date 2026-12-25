@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only the optional Live screen uses the internet (public Lichess broadcasts). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="Chess"
         android:name="${applicationName}"

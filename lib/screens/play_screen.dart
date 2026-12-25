@@ -456,9 +456,9 @@ class _PlayScreenState extends State<PlayScreen> with WidgetsBindingObserver {
     final over = _game.isOver;
     final detail = _detail();
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: c.bg,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         title: Text(_isBot ? 'Play a bot' : 'Pass and play',
             style: const TextStyle(fontWeight: FontWeight.w700)),

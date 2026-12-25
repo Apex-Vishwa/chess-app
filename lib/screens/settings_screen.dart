@@ -5,16 +5,17 @@ import '../settings/app_settings.dart';
 import '../theme.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, this.settings});
+  const SettingsScreen({super.key, this.settings, this.embedded = false});
   final AppSettings? settings;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     final s = settings ?? AppSettings.instance;
     final c = context.colors;
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(title: Text(context.tr('settings')), backgroundColor: c.bg),
+    return AppScaffold(
+      tabTitle: embedded ? context.tr('navSettings') : null,
+      appBar: embedded ? null : AppBar(title: Text(context.tr('settings')), backgroundColor: Colors.transparent),
       body: ListenableBuilder(
         listenable: s,
         builder: (context, _) => ListView(
@@ -30,6 +31,12 @@ class SettingsScreen extends StatelessWidget {
                 (ThemeMode.dark, context.tr('themeDark')),
               ],
               onChanged: (m) => s.update(themeMode: m),
+            ),
+            _Label(context.tr('backdrop')),
+            _Choices<String>(
+              value: s.backdropId,
+              options: [for (final b in const ['mono', 'bold', 'plain', 'glow', 'wash', 'checks']) (b, context.tr('bg${b[0].toUpperCase()}${b.substring(1)}'))],
+              onChanged: (id) => s.update(backdropId: id),
             ),
             _Label(context.tr('board')),
             _Choices<String>(
@@ -49,6 +56,14 @@ class SettingsScreen extends StatelessWidget {
               title: Text(context.tr('haptics'), style: TextStyle(color: c.ink)),
               value: s.haptics,
               onChanged: (v) => s.update(haptics: v),
+            ),
+            _Heading(context.tr('internet')),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.tr('liveSetting'), style: TextStyle(color: c.ink)),
+              subtitle: Text(context.tr('liveSettingSub'), style: TextStyle(color: c.muted, height: 1.35)),
+              value: s.liveEnabled,
+              onChanged: (v) => s.update(liveEnabled: v),
             ),
             const SizedBox(height: 8),
             _Heading(context.tr('language')),

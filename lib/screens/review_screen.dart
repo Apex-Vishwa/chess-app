@@ -375,9 +375,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: c.bg,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         title: const Text(
           'Game review',

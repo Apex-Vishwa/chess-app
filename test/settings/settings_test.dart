@@ -69,10 +69,11 @@ void main() {
       await s.update(language: lang.code);
       await tester.pumpWidget(ChessApp(settings: s));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.settings_rounded));
+      await tester.tap(find.text(translate('navSettings', lang.code)));
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
-      expect(find.text(translate('settings', lang.code)), findsWidgets);
+      expect(find.text(translate('appearance', lang.code)), findsOneWidget);
+      expect(find.text(translate('navSettings', lang.code)), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }

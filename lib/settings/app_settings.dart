@@ -40,12 +40,18 @@ class AppSettings extends ChangeNotifier {
   String boardId = 'walnut';
   String pieceId = 'cburnett';
   bool haptics = true;
+  String backdropId = 'mono';
+  /// Whether the optional Live screen may use the internet.
+  bool liveEnabled = true;
 
-  ChessboardColorScheme get boardColors =>
-      boardThemes.firstWhere((b) => b.id == boardId, orElse: () => boardThemes.first).scheme;
+  ChessboardColorScheme get boardColors => boardThemes
+      .firstWhere((b) => b.id == boardId, orElse: () => boardThemes.first)
+      .scheme;
 
-  PieceSet get pieceSet =>
-      pieceSetChoices.firstWhere((p) => p.name == pieceId, orElse: () => PieceSet.cburnett);
+  PieceSet get pieceSet => pieceSetChoices.firstWhere(
+    (p) => p.name == pieceId,
+    orElse: () => PieceSet.cburnett,
+  );
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -58,6 +64,8 @@ class AppSettings extends ChangeNotifier {
     boardId = prefs.getString('board') ?? 'walnut';
     pieceId = prefs.getString('pieces') ?? 'cburnett';
     haptics = prefs.getBool('haptics') ?? true;
+    backdropId = prefs.getString('backdrop') ?? 'mono';
+    liveEnabled = prefs.getBool('live') ?? true;
     notifyListeners();
   }
 
@@ -72,6 +80,8 @@ class AppSettings extends ChangeNotifier {
     await prefs.setString('board', boardId);
     await prefs.setString('pieces', pieceId);
     await prefs.setBool('haptics', haptics);
+    await prefs.setString('backdrop', backdropId);
+    await prefs.setBool('live', liveEnabled);
   }
 
   Future<void> update({
@@ -81,6 +91,8 @@ class AppSettings extends ChangeNotifier {
     String? boardId,
     String? pieceId,
     bool? haptics,
+    String? backdropId,
+    bool? liveEnabled,
   }) async {
     this.themeMode = themeMode ?? this.themeMode;
     if (clearLanguage) this.language = null;
@@ -88,6 +100,8 @@ class AppSettings extends ChangeNotifier {
     this.boardId = boardId ?? this.boardId;
     this.pieceId = pieceId ?? this.pieceId;
     this.haptics = haptics ?? this.haptics;
+    this.backdropId = backdropId ?? this.backdropId;
+    this.liveEnabled = liveEnabled ?? this.liveEnabled;
     notifyListeners();
     await _save();
   }

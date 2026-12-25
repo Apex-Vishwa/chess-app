@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/strings.dart';
-import 'screens/home_screen.dart';
+import 'screens/app_shell.dart';
 import 'settings/app_settings.dart';
 import 'theme.dart';
 
@@ -41,7 +41,7 @@ class ChessApp extends StatelessWidget {
           }
           return const Locale('en');
         },
-        home: const HomeScreen(),
+        home: const AppShell(),
       ),
     );
   }

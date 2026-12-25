@@ -120,10 +120,9 @@ class _LessonScreenState extends State<LessonScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: c.bg,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         title: Text(_lesson.title, style: const TextStyle(fontWeight: FontWeight.w700)),
       ),

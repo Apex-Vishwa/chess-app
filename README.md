@@ -3,7 +3,7 @@
 A free chess app for Android: learn from the first move, solve puzzles, replay famous games, and play bots that adapt to you.
 
 - **Free.** No ads, no subscription, no accounts, no in-app purchases.
-- **Offline.** Everything works without internet. The chess engine ([Stockfish](https://stockfishchess.org)) runs on your phone.
+- **Offline.** Everything works without internet, except the optional Live matches screen, which reads public Lichess broadcasts (and can be switched off in Settings). The chess engine ([Stockfish](https://stockfishchess.org)) runs on your phone.
 - **Private.** Nothing is collected and nothing leaves your phone. See [the privacy policy](docs/privacy.html).
 - **Six languages for the menus:** English, Hindi, Spanish, Portuguese, Russian, Indonesian. (Lessons, puzzles and champion notes are English for now; help with translations is welcome.)
 - **Accessible:** dark mode, high-contrast board, colour choices, text follows your phone's size setting.

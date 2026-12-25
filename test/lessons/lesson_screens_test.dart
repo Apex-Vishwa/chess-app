@@ -32,9 +32,9 @@ void main() {
   testWidgets('learning map lists the stages and marks the next lesson', (tester) async {
     await tester.pumpWidget(_app(const LearnScreen()));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Stage 1'), findsOneWidget);
+    expect(find.textContaining('Never played'), findsOneWidget);
     expect(find.text('The board'), findsOneWidget);
-    expect(find.textContaining('Up next'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
   });
 
   testWidgets('the board lesson: teach, tap the squares, finish with stars', (tester) async {

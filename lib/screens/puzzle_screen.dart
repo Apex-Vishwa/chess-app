@@ -45,9 +45,8 @@ class _PuzzlesScreenState extends State<PuzzlesScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(title: const Text('Puzzles'), backgroundColor: c.bg),
+    return AppScaffold(
+      appBar: AppBar(title: const Text('Puzzles'), backgroundColor: Colors.transparent),
       body: !_ready
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -225,11 +224,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final c = context.colors;
     final run = _run;
     final puzzle = _puzzle;
-    return Scaffold(
-      backgroundColor: c.bg,
+    return AppScaffold(
       appBar: AppBar(
         title: Text(_title),
-        backgroundColor: c.bg,
+        backgroundColor: Colors.transparent,
         actions: [
           if (puzzle != null && !widget.mine)
             Padding(

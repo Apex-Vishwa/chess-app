@@ -128,9 +128,8 @@ class _PlacementScreenState extends State<PlacementScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(title: const Text('Find your level'), backgroundColor: c.bg),
+    return AppScaffold(
+      appBar: AppBar(title: const Text('Find your level'), backgroundColor: Colors.transparent),
       body: SafeArea(child: _finished ? _result(c) : _question(c)),
     );
   }

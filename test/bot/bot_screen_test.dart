@@ -1,4 +1,4 @@
-﻿import 'package:chess_app/bot/bot_player.dart';
+import 'package:chess_app/bot/bot_player.dart';
 import 'package:chess_app/game/game_setup.dart';
 import 'package:chess_app/main.dart';
 import 'package:chess_app/screens/play_screen.dart';
@@ -134,6 +134,8 @@ void main() {
     await phone(tester);
     await tester.pumpWidget(const ChessApp());
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
     expect(find.text('Play a bot'), findsOneWidget);
     expect(find.text('Pass and play'), findsOneWidget);
 
@@ -146,6 +148,8 @@ void main() {
   testWidgets('the bot setup sheet offers Maya or a level', (tester) async {
     await phone(tester);
     await tester.pumpWidget(const ChessApp());
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Play a bot'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Play a bot'));
     await tester.pumpAndSettle();

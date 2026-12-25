@@ -13,7 +13,7 @@ Learn chess the friendly way, with no ads, no subscription and no account.
 - Champions: replay famous games and guess the champion's move.
 - Play a bot: Maya adapts to your level, or pick a fixed level.
 - Review: every move of your game explained in plain words.
-- Works fully offline. Nothing leaves your phone.
+- Works offline. Only the optional Live matches screen uses the internet, and nothing about you is sent.
 - Dark mode, high-contrast board, many board and piece styles.
 - Open source (GPL-3.0).
 
@@ -93,7 +93,7 @@ Belajar catur dengan cara yang ramah: tanpa iklan, tanpa langganan, tanpa akun.
 - Sumber terbuka (GPL-3.0).
 
 ## Data safety form answers
-- Does the app collect or share user data? **No.**
+- Does the app collect or share user data? **No.** (The optional Live screen only downloads public game data from Lichess's broadcast service. The app sends no personal data, account, device identifier or location. Declare INTERNET use as "app functionality"; no data is collected or shared.)
 - Is all data encrypted in transit? Not applicable (no data is sent).
 - Can users request data deletion? Not applicable (data stays on the phone; uninstall deletes it).
 - Ads: **No.** Content rating: everyone, no user-generated content, no chat.

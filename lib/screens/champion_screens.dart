@@ -9,7 +9,10 @@ import '../champions/champions.dart';
 import '../lessons/exercise.dart' show MessageKind;
 import '../review/game_reviewer.dart';
 import '../review/review_models.dart';
+import '../l10n/strings.dart';
+import '../live/live_service.dart' show LiveSource;
 import '../theme.dart';
+import 'live_screen.dart';
 import 'lesson_screen.dart';
 
 /// Looks at a position with the engine. Replaceable so tests need no engine.
@@ -65,26 +68,74 @@ String _engineLine(PositionEval eval, Position position, String playedSan) {
 // Champions list
 // ---------------------------------------------------------------------------
 
-class ChampionsScreen extends StatelessWidget {
-  const ChampionsScreen({super.key, this.engine});
+class ChampionsScreen extends StatefulWidget {
+  const ChampionsScreen({super.key, this.engine, this.embedded = false, this.liveSource});
   final EngineView? engine;
+  final bool embedded;
+  final LiveSource? liveSource;
+
+  @override
+  State<ChampionsScreen> createState() => _ChampionsScreenState();
+}
+
+class _ChampionsScreenState extends State<ChampionsScreen> {
+  bool _live = false;
+  EngineView? get engine => widget.engine;
+  bool get embedded => widget.embedded;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(title: const Text('Champions'), backgroundColor: c.bg),
+    return AppScaffold(
+      tabTitle: embedded ? context.tr('navChampions') : null,
+      appBar: embedded ? null : AppBar(title: const Text('Champions'), backgroundColor: Colors.transparent),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'Replay famous games move by move. At the key moments the replay stops and asks what you would play.',
+              _live
+                  ? context.tr('liveIntro')
+                  : 'Replay famous games move by move. At the key moments the replay stops and asks what you would play.',
               style: TextStyle(fontSize: 15, height: 1.4, color: c.ink2),
             ),
           ),
+          Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(14)),
+            child: Row(children: [
+              for (final (live, label) in [(false, context.tr('tabFamous')), (true, context.tr('tabLive'))])
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: _live == live,
+                    label: label,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: () => setState(() => _live = live),
+                      child: Container(
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _live == live ? c.surface : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(label,
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: _live == live ? c.ink : c.muted)),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+          if (_live)
+            LiveView(source: widget.liveSource, onReplayFamous: () => setState(() => _live = false))
+          else ...[
           _Tile(
             title: "Guess the champion's move",
             blurb: 'One position at a time, from any of the games',
@@ -101,6 +152,7 @@ class ChampionsScreen extends StatelessWidget {
                 builder: (_) => ChampionScreen(champion: champion, engine: engine),
               )),
             ),
+          ],
         ],
       ),
     );
@@ -161,9 +213,8 @@ class ChampionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(title: Text(champion.name), backgroundColor: c.bg),
+    return AppScaffold(
+      appBar: AppBar(title: Text(champion.name), backgroundColor: Colors.transparent),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
@@ -292,10 +343,9 @@ class _GameStudyScreenState extends State<GameStudyScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Scaffold(
-      backgroundColor: c.bg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: c.bg,
+        backgroundColor: Colors.transparent,
         title: Text(game.title),
         leading: BackButton(onPressed: () => Navigator.of(context).pop(_result)),
       ),
@@ -716,13 +766,11 @@ class _GuessMoveScreenState extends State<GuessMoveScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final current = _current!;
     final (game, moment) = current;
     final replay = game.replay();
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(title: const Text("Guess the move"), backgroundColor: c.bg),
+    return AppScaffold(
+      appBar: AppBar(title: const Text("Guess the move"), backgroundColor: Colors.transparent),
       body: SafeArea(
         child: GuessBoard(
           key: ValueKey(_serial),

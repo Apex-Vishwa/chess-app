@@ -7,12 +7,12 @@ void main() {
     await tester.pumpWidget(const ChessApp());
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
     expect(find.text('Pass and play'), findsOneWidget);
     // No saved game in a fresh install (and storage errors never block the app).
     expect(find.text('Continue your game'), findsNothing);
 
-    await tester.ensureVisible(find.text('Pass and play'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Pass and play'));
     await tester.pumpAndSettle();
 
