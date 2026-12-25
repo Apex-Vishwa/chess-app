@@ -268,7 +268,9 @@ class _LiveRoundScreenState extends State<LiveRoundScreen> {
     for (final g in _games) {
       if (g.key == _gameKey) return g;
     }
-    return _games.isEmpty ? null : _games.first;
+    if (_games.isEmpty) return null;
+    // Open on a game that is still being played, so the board keeps moving.
+    return _games.firstWhere((g) => !g.finished, orElse: () => _games.first);
   }
 
   GameData _data(Position pos, Move? last) => GameData(
@@ -443,7 +445,7 @@ class _LiveRoundScreenState extends State<LiveRoundScreen> {
               child: OutlinedButton.icon(
                 onPressed: ply == 0 ? null : () => _go(ply - 1),
                 icon: const Icon(Icons.chevron_left_rounded),
-                label: const Text('‹'),
+                label: const SizedBox.shrink(),
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               ),
             ),
@@ -452,7 +454,7 @@ class _LiveRoundScreenState extends State<LiveRoundScreen> {
               child: OutlinedButton.icon(
                 onPressed: atEnd ? null : () => _go(ply + 1),
                 icon: const Icon(Icons.chevron_right_rounded),
-                label: const Text('›'),
+                label: const SizedBox.shrink(),
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               ),
             ),
@@ -478,8 +480,7 @@ class _LiveRoundScreenState extends State<LiveRoundScreen> {
                 onTap: () => _go(i + 1),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 30),
-                  padding: const EdgeInsets.symmetric(horizontal: 9),
-                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                   decoration: BoxDecoration(
                     color: i + 1 == ply ? c.accentSoft : c.surface2,
                     borderRadius: BorderRadius.circular(8),
